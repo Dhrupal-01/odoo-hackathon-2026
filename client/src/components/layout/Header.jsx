@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Menu, X, Activity, Server } from 'lucide-react';
+import { Menu, X, Server } from 'lucide-react';
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);

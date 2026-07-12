@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { RefreshCw, CheckCircle, Activity, Globe, Server, Database } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { RefreshCw, Activity, Globe, Server, Database } from 'lucide-react';
 import { getApiHealth, getDatabaseHealth } from '../services/healthService';
 import StatusBadge from '../components/common/StatusBadge';
-import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import Button from '../components/common/Button';
 
@@ -10,7 +9,7 @@ export default function SystemStatus() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
-  const [frontendStatus, setFrontendStatus] = useState('Connected');
+  const frontendStatus = 'Connected';
   const [apiStatus, setApiStatus] = useState('Checking');
   const [dbStatus, setDbStatus] = useState('Checking');
   
@@ -52,11 +51,11 @@ export default function SystemStatus() {
         } else {
           setDbStatus('Unavailable');
         }
-      } catch (dbErr) {
+      } catch {
         setDbStatus('Unavailable');
       }
 
-    } catch (apiErr) {
+    } catch {
       setApiStatus('Unavailable');
       setDbStatus('Unavailable');
       setError('Could not establish connection to the backend Express server. Please verify the server is running on port 5000 and CORS is configured.');
@@ -66,7 +65,17 @@ export default function SystemStatus() {
   };
 
   useEffect(() => {
-    checkHealth();
+    let active = true;
+    const initialLoad = async () => {
+      await Promise.resolve();
+      if (active) {
+        checkHealth();
+      }
+    };
+    initialLoad();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
