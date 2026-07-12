@@ -1,5 +1,5 @@
 datasource db {
-  provider = "mysql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -72,9 +72,9 @@ model Vehicle {
   name                String
   type                String?
   region              String?
-  maximumLoadCapacity Decimal       @db.Decimal(18, 4)
-  odometer            Decimal       @db.Decimal(18, 4)
-  acquisitionCost     Decimal       @db.Decimal(18, 4)
+  maximumLoadCapacity Float
+  odometer            Float
+  acquisitionCost     Float
   status              VehicleStatus @default(AVAILABLE)
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
@@ -106,12 +106,12 @@ model Trip {
   tripNumber       String     @unique
   source           String
   destination      String
-  cargoWeight      Decimal    @db.Decimal(18, 4)
-  plannedDistance  Decimal    @db.Decimal(18, 4)
-  actualDistance   Decimal?   @db.Decimal(18, 4)
-  startingOdometer Decimal?   @db.Decimal(18, 4)
-  finalOdometer    Decimal?   @db.Decimal(18, 4)
-  revenue          Decimal    @default(0) @db.Decimal(18, 4)
+  cargoWeight      Float
+  plannedDistance  Float
+  actualDistance   Float?
+  startingOdometer Float?
+  finalOdometer    Float?
+  revenue          Float @default(0)
   status           TripStatus @default(DRAFT)
 
   dispatchedAt DateTime?
@@ -138,7 +138,7 @@ model MaintenanceLog {
   id             Int               @id @default(autoincrement())
   type           String
   description    String?
-  cost           Decimal           @default(0) @db.Decimal(18, 4)
+  cost           Float @default(0)
   status         MaintenanceStatus @default(ACTIVE)
   startDate      DateTime          @default(now())
   completionDate DateTime?
@@ -155,9 +155,9 @@ model MaintenanceLog {
 
 model FuelLog {
   id              Int      @id @default(autoincrement())
-  liters          Decimal  @db.Decimal(18, 4)
-  cost            Decimal  @db.Decimal(18, 4)
-  odometerReading Decimal? @db.Decimal(18, 4)
+  liters          Float
+  cost            Float
+  odometerReading Float?
   date            DateTime @default(now())
 
   vehicleId Int
@@ -176,7 +176,7 @@ model FuelLog {
 model Expense {
   id          Int         @id @default(autoincrement())
   type        ExpenseType
-  amount      Decimal     @db.Decimal(18, 4)
+  amount      Float
   description String?
   date        DateTime    @default(now())
 
@@ -201,6 +201,6 @@ model ActivityLog {
   entityType  String
   entityId    String
   description String
-  metadata    Json?
+  metadata    String?
   createdAt   DateTime @default(now())
 }

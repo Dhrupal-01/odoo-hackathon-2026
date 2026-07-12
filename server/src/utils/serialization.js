@@ -9,6 +9,10 @@ function convertDecimal(value) {
     return value.map(convertDecimal);
   }
 
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
   if (value && typeof value === 'object') {
     return Object.fromEntries(
       Object.entries(value).map(([key, nestedValue]) => [key, convertDecimal(nestedValue)])

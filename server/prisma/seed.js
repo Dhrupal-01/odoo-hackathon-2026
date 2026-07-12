@@ -256,7 +256,6 @@ async function main() {
         createdAt: new Date(),
       },
     ],
-    skipDuplicates: true,
   });
 
   console.log('✅ Seed data loaded successfully.');

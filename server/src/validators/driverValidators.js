@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const optionalText = z.string().trim().min(1).optional();
+const optionalText = z.string().trim().optional().transform(val => val === '' ? null : val);
 
 export const driverListSchema = z.object({
   body: z.object({}).default({}),

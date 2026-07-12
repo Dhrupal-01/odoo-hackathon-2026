@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const positiveDecimal = z.coerce.number().positive('Value must be greater than zero.');
-const optionalText = z.string().trim().min(1).optional();
+const optionalText = z.string().trim().optional().transform(val => val === '' ? null : val);
 
 export const tripListSchema = z.object({
   body: z.object({}).default({}),
