@@ -1,6 +1,6 @@
-# Verified Full-Stack Hackathon Boilerplate
+# TransitOps — Smart Transport Operations Platform
 
-This repository contains a clean, production-ready, full-stack boilerplate optimized for rapid software development in a 8-hour hackathon environment.
+Full-stack hackathon boilerplate for **TransitOps**, a smart transport operations system covering vehicle registry, driver management, trips, dispatch, maintenance, fuel, expenses and operational KPIs.
 
 ---
 
@@ -28,7 +28,8 @@ This repository contains a clean, production-ready, full-stack boilerplate optim
   - Vitest & Supertest (API testing)
 
 - **Database**:
-  - Existing local MySQL instance running on port 3306
+  - MySQL (local, port 3306) — database `odoo_hackathon_dev`
+  - Prisma ORM with `db push` (shadow-DB-free workflow)
 
 ---
 
@@ -89,18 +90,36 @@ npm run install:all
 ```
 This runs `npm install` in root, `/client`, and `/server`.
 
-### Database Migrations & Seeding
-From the `server` directory:
+### Database Setup & Seeding
+From the `server/` directory:
 ```bash
-# Validate schema configuration
+# Format and validate schema
+npx prisma format
 npx prisma validate
 
-# Create database tables and generate client
-npx prisma migrate dev --name init
+# Generate Prisma client
+npx prisma generate
 
-# Populates core checks
-npx prisma db seed
+# Apply schema to MySQL (non-destructive, no shadow DB required)
+npx prisma db push
+
+# Seed TransitOps demo data
+node prisma/seed.js
+
+# Browse data visually
+npx prisma studio
 ```
+
+> ⚠️ **Never run `prisma migrate reset`** — it drops the entire database.
+
+#### Demo User Credentials (development only)
+
+| Role              | Email                             | Password        |
+|-------------------|-----------------------------------|-----------------|
+| Fleet Manager     | `fleet.manager@example.com`       | `Hackathon123!` |
+| Dispatcher        | `dispatcher@example.com`          | `Hackathon123!` |
+| Safety Officer    | `safety.officer@example.com`      | `Hackathon123!` |
+| Financial Analyst | `financial.analyst@example.com`   | `Hackathon123!` |
 
 ### Start Development Server
 ```bash

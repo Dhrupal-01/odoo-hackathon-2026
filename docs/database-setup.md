@@ -1,98 +1,162 @@
 # Database Setup Guide
 
-This guide describes how to configure, migrate, seed, and troubleshoot the MySQL database connection for local development.
+This guide describes how to configure, migrate, seed, and troubleshoot the MySQL database
+for **TransitOps** local development.
+
+---
+
+## ⚠️ No-Reset Warning
+
+> **Never run `prisma migrate reset`** in this project.
+> It will **drop and recreate** the entire database, destroying all operational data.
+> Use `prisma db push` or targeted `prisma migrate dev` runs for schema changes.
+
+---
 
 ## Connection Parameters
 
 The boilerplate assumes the following default local database credentials:
-- **Host**: `localhost`
-- **Port**: `3306`
-- **Database Name**: `odoo_hackathon_dev`
-- **Database User**: `odoo_app`
 
-## Environment Configuration
-
-To establish a database connection, you need to manually create `server/.env`.
-
-1. Copy [server/.env.example](file:///d:/odoo-hackathon-2026/server/.env.example) to `server/.env`.
-2. Locate the `DATABASE_URL` line:
-   ```env
-   DATABASE_URL="mysql://odoo_app:YOUR_URL_ENCODED_PASSWORD@localhost:3306/odoo_hackathon_dev"
-   ```
-3. Replace `YOUR_URL_ENCODED_PASSWORD` with the password configured for the `odoo_app` user.
-4. Save the file.
-5. Verify that `server/.env` is ignored by Git and is not tracked (check `.gitignore`).
-
-### Password URL Encoding Guidance
-If your password contains any special characters, you **must** URL-encode them. Otherwise, Prisma will fail to parse the connection string.
-
-**Encoding Table**:
-- `@` becomes `%40`
-- `#` becomes `%23`
-- `%` becomes `%25`
-- `/` becomes `%2F`
-- `:` becomes `%3A`
-- `?` becomes `%3F`
-- `+` becomes `%2B`
-- `=` becomes `%3D`
+| Parameter     | Value              |
+|---------------|--------------------|
+| Host          | `localhost`        |
+| Port          | `3306`             |
+| Database name | `odoo_hackathon_dev` |
+| Database user | `odoo_app`         |
 
 ---
 
-## Migration and Initialization Sequence
+## Environment Configuration
 
-Once `server/.env` is configured, execute these commands from the `server` directory:
+1. Copy [`server/.env.example`](file:///d:/odoo-hackathon-2026/server/.env.example) to `server/.env`.
+2. Locate the `DATABASE_URL` line and fill in the password:
+   ```env
+   DATABASE_URL="mysql://odoo_app:YOUR_URL_ENCODED_PASSWORD@localhost:3306/odoo_hackathon_dev"
+   ```
+3. Replace `YOUR_URL_ENCODED_PASSWORD` with the URL-encoded password for `odoo_app`.
+4. Save the file. Verify that `server/.env` is listed in `.gitignore`.
 
-### 1. Validate & Format Schema
-Check the Prisma schema configuration:
+### Password URL Encoding
+
+| Character | Encoded |
+|-----------|---------|
+| `@`       | `%40`   |
+| `#`       | `%23`   |
+| `%`       | `%25`   |
+| `/`       | `%2F`   |
+| `:`       | `%3A`   |
+| `?`       | `%3F`   |
+| `+`       | `%2B`   |
+| `=`       | `%3D`   |
+
+---
+
+## Schema Overview (TransitOps Domain)
+
+### Enums
+
+| Enum               | Values                                                   |
+|--------------------|----------------------------------------------------------|
+| `UserRole`         | `FLEET_MANAGER`, `DISPATCHER`, `SAFETY_OFFICER`, `FINANCIAL_ANALYST` |
+| `VehicleStatus`    | `AVAILABLE`, `ON_TRIP`, `IN_SHOP`, `RETIRED`             |
+| `DriverStatus`     | `AVAILABLE`, `ON_TRIP`, `OFF_DUTY`, `SUSPENDED`          |
+| `TripStatus`       | `DRAFT`, `DISPATCHED`, `COMPLETED`, `CANCELLED`          |
+| `MaintenanceStatus`| `ACTIVE`, `COMPLETED`, `CANCELLED`                       |
+| `ExpenseType`      | `TOLL`, `MAINTENANCE`, `PARKING`, `PERMIT`, `OTHER`      |
+
+### Models
+
+| Model           | Key Fields                                               |
+|-----------------|----------------------------------------------------------|
+| `User`          | `id`, `email` (unique), `passwordHash`, `role`, `isActive` |
+| `Vehicle`       | `id`, `registrationNumber` (unique), `status`, `region`  |
+| `Driver`        | `id`, `licenseNumber` (unique), `licenseExpiryDate`, `status` |
+| `Trip`          | `id`, `tripNumber` (unique), `vehicleId`, `driverId`, `status` |
+| `MaintenanceLog`| `id`, `vehicleId`, `type`, `status`, `cost`              |
+| `FuelLog`       | `id`, `vehicleId`, `tripId?`, `liters`, `cost`           |
+| `Expense`       | `id`, `vehicleId`, `tripId?`, `type`, `amount`           |
+| `ActivityLog`   | `id`, `userId?`, `action`, `entityType`, `entityId`      |
+
+All monetary and measured values (`cost`, `amount`, `liters`, `odometer`, etc.) use
+`Decimal @db.Decimal(18,4)` for precision.
+
+---
+
+## Migration & Initialization Sequence
+
+Run all commands from the **`server/`** directory.
+
+### 1. Format & Validate Schema
 ```bash
 npx prisma format
 npx prisma validate
 ```
 
-### 2. Run Database Migrations
-Create database schemas and generate the prisma-client:
+### 2. Generate Prisma Client
 ```bash
-npx prisma migrate dev --name init
-```
-This sets up tables and stores local migration records.
-
-### 3. Database Seeding
-Seed connectivity check parameters into the `SystemCheck` table:
-```bash
-npx prisma db seed
+npx prisma generate
 ```
 
-### 4. Check Migration Status
-Confirm database and schema migration sync:
+### 3. Apply Schema to Database (non-destructive)
+```bash
+npx prisma db push
+```
+> Uses `db push` because the `odoo_app` MySQL user lacks `CREATE DATABASE` privilege
+> required by `prisma migrate dev` (shadow DB). For production, grant the privilege and
+> switch to `prisma migrate deploy`.
+
+### 4. Seed the Database
+```bash
+node prisma/seed.js
+```
+The seed script is **idempotent** — safe to run multiple times.
+
+### 5. Check Database Status
 ```bash
 npx prisma migrate status
 ```
 
-### 5. Running Prisma Studio
-Launch the visual database editor to browse records:
+### 6. Run Prisma Studio (visual browser)
 ```bash
 npx prisma studio
 ```
+Opens at `http://localhost:5555`.
 
 ---
 
-## Troubleshooting Guide
+## Demo User Credentials
 
-### 1. Access Denied (Error P1010 / 1045)
-- **Problem**: Prisma returns credentials validation error.
-- **Fix**: Check if database username (`odoo_app`) is correct, and double-check password URL-encoding. Ensure the password does not include raw `@` or `#` characters.
+> **Development use only.** Never use these credentials in staging or production.
 
-### 2. Cannot Connect to Server (Error P1001)
-- **Problem**: Database service is unreachable.
-- **Fix**:
-  - Verify that local MySQL service is running.
-  - Check host (`localhost` or IP `127.0.0.1`) and port (`3306`).
-  - Run `ping localhost` or try connecting using a database GUI tool (e.g., DBeaver or MySQL Workbench).
+| Name             | Email                            | Role               | Password        |
+|------------------|----------------------------------|--------------------|-----------------|
+| Fleet Manager    | `fleet.manager@example.com`      | `FLEET_MANAGER`    | `Hackathon123!` |
+| Dispatcher       | `dispatcher@example.com`         | `DISPATCHER`       | `Hackathon123!` |
+| Safety Officer   | `safety.officer@example.com`     | `SAFETY_OFFICER`   | `Hackathon123!` |
+| Financial Analyst| `financial.analyst@example.com`  | `FINANCIAL_ANALYST`| `Hackathon123!` |
 
-### 3. Database `odoo_hackathon_dev` Does Not Exist
-- **Problem**: Database was not created beforehand.
-- **Fix**: Create the database manually using:
-  ```sql
-  CREATE DATABASE odoo_hackathon_dev;
-  ```
-  *Note: Do not run `DROP DATABASE` or destructive operations on your local installation.*
+The plain-text constant `DEV_PASSWORD = 'Hackathon123!'` exists **only** in
+`server/prisma/seed.js` and is clearly marked as a development-only seed constant.
+All stored passwords are bcrypt-hashed (cost factor 10).
+
+---
+
+## Troubleshooting
+
+### Access Denied (P1010 / error 1045)
+- Verify the `DATABASE_URL` in `server/.env`.
+- Check URL-encoding of special characters in the password.
+
+### Cannot Connect (P1001)
+- Confirm MySQL service is running.
+- Check host (`localhost` / `127.0.0.1`) and port (`3306`).
+
+### Shadow Database Error (P3014) during `migrate dev`
+- The `odoo_app` user lacks `CREATE DATABASE`.  Use `prisma db push` instead.
+- Or grant the privilege: `GRANT CREATE ON *.* TO 'odoo_app'@'localhost';`
+
+### Database Does Not Exist
+```sql
+CREATE DATABASE odoo_hackathon_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+*Never run `DROP DATABASE` on a shared installation.*
