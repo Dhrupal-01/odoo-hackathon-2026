@@ -197,7 +197,9 @@ export async function listTrips(filters = {}) {
           email: true,
           role: true
         }
-      }
+      },
+      fuelLogs: true,
+      expenses: true
     },
     orderBy: { createdAt: 'desc' }
   });
@@ -223,40 +225,61 @@ export async function createTrip(payload, user) {
     throw new AppError('Selected driver does not exist.', 404, [{ field: 'driverId', message: 'Driver not found.' }]);
   }
 
+  const cargoWeight = decimalToNumber(payload.cargoWeight);
+  const maximumCapacity = decimalToNumber(vehicle.maximumLoadCapacity);
+  if (cargoWeight > maximumCapacity) {
+    throw new AppError(`Cargo weight (${cargoWeight} kg) exceeds vehicle's maximum load capacity (${maximumCapacity} kg).`, 409, [{ field: 'cargoWeight', message: 'Exceeds vehicle capacity.' }]);
+  }
+
   const tripNumber = payload.tripNumber || await generateTripNumber();
   const existingTripNumber = await prisma.trip.findUnique({ where: { tripNumber } });
   if (existingTripNumber) {
     throw new AppError('Trip number already exists.', 409, [{ field: 'tripNumber', message: 'Trip number must be unique.' }]);
   }
 
-  const trip = await prisma.trip.create({
-    data: {
-      ...payload,
-      tripNumber,
-      status: 'DRAFT',
-      createdById: user.id
-    },
-    include: {
-      vehicle: true,
-      driver: true,
-      createdBy: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true
+  const trip = await prisma.$transaction(async tx => {
+    const newTrip = await tx.trip.create({
+      data: {
+        ...payload,
+        tripNumber,
+        status: 'DISPATCHED',
+        dispatchedAt: new Date(),
+        createdById: user.id
+      },
+      include: {
+        vehicle: true,
+        driver: true,
+        createdBy: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true
+          }
         }
       }
-    }
-  });
+    });
 
-  await createActivityLog({
-    userId: user.id,
-    action: 'TRIP_CREATED',
-    entityType: 'TRIP',
-    entityId: String(trip.id),
-    description: `Trip ${trip.tripNumber} created in draft state.`,
-    metadata: { tripNumber: trip.tripNumber }
+    await tx.vehicle.update({
+      where: { id: payload.vehicleId },
+      data: { status: 'ON_TRIP' }
+    });
+
+    await tx.driver.update({
+      where: { id: payload.driverId },
+      data: { status: 'ON_TRIP' }
+    });
+
+    await createActivityLog({
+      userId: user.id,
+      action: 'TRIP_CREATED',
+      entityType: 'TRIP',
+      entityId: String(newTrip.id),
+      description: `Trip ${newTrip.tripNumber} created. Vehicle and driver status -> On Trip.`,
+      metadata: { tripNumber: newTrip.tripNumber }
+    }, tx);
+
+    return newTrip;
   });
 
   return serializeData(trip);
@@ -408,7 +431,7 @@ export async function cancelTrip(id, user) {
       }
     });
 
-    if (trip.status === 'DISPATCHED') {
+    if (trip.status === 'DISPATCHED' || trip.status === 'DRAFT') {
       await tx.vehicle.update({
         where: { id: trip.vehicleId },
         data: { status: 'AVAILABLE' }

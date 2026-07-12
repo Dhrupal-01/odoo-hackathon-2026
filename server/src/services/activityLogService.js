@@ -1,5 +1,9 @@
 import prisma from '../db/prisma.js';
 
 export async function createActivityLog(data, tx = prisma) {
-  return tx.activityLog.create({ data });
+  const payload = { ...data };
+  if (payload.metadata && typeof payload.metadata === 'object') {
+    payload.metadata = JSON.stringify(payload.metadata);
+  }
+  return tx.activityLog.create({ data: payload });
 }

@@ -1,31 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Header from './Header';
+import Sidebar from './Sidebar';
+import TopBar from './TopBar';
 
 export default function ApplicationLayout() {
+  const [searchValue, setSearchValue] = useState('');
+
   return (
-    <div className="min-h-screen flex flex-col bg-bg">
-      {/* Header element */}
-      <Header />
+    <div className="min-h-screen bg-bg flex">
+      {/* Sidebar */}
+      <Sidebar />
 
-      {/* Main content wrapper */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Outlet />
-      </main>
-
-      {/* Footer element */}
-      <footer className="bg-surface border-t border-border py-6 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-text-secondary">
-            &copy; {new Date().getFullYear()} SystemConsole. All rights reserved.
-          </p>
-          <div className="flex gap-4">
-            <span className="text-xs text-text-secondary font-mono bg-bg px-2.5 py-1 rounded-custom border border-border">
-              Env: Development
-            </span>
-          </div>
-        </div>
-      </footer>
+      {/* Main content area */}
+      <div className="flex-1 ml-[220px] flex flex-col min-h-screen">
+        <TopBar searchValue={searchValue} onSearchChange={setSearchValue} />
+        <main className="flex-1 p-6 overflow-auto">
+          <Outlet context={{ searchValue }} />
+        </main>
+      </div>
     </div>
   );
 }

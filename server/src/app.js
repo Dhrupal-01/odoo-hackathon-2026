@@ -12,6 +12,9 @@ import dashboardRouter from './routes/dashboard.js';
 import vehicleRouter from './routes/vehicles.js';
 import driverRouter from './routes/drivers.js';
 import tripRouter from './routes/trips.js';
+import maintenanceRouter from './routes/maintenance.js';
+import fuelExpenseRouter from './routes/fuelExpenses.js';
+import analyticsRouter from './routes/analytics.js';
 
 const app = express();
 
@@ -55,6 +58,9 @@ app.use('/api/dashboard', dashboardRouter);
 app.use('/api/vehicles', vehicleRouter);
 app.use('/api/drivers', driverRouter);
 app.use('/api/trips', tripRouter);
+app.use('/api/maintenance', maintenanceRouter);
+app.use('/api/fuel-expenses', fuelExpenseRouter);
+app.use('/api/analytics', analyticsRouter);
 
 // 7. Route not found (404) fallback
 app.use(notFoundMiddleware);
