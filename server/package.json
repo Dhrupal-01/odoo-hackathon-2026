@@ -20,7 +20,7 @@
     "db:query": "node -e \"import { PrismaClient } from '@prisma/client'; (async () => { const prisma = new PrismaClient(); const data = await prisma.systemCheck.findMany(); console.log(JSON.stringify(data, null, 2)); await prisma.$disconnect(); })()\""
   },
   "dependencies": {
-    "@prisma/client": "^6.4.1",
+    "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../components/layout/DashboardLayout';
 import KPIGrid from '../components/dashboard/KPIGrid';
 import RecentTripsTable from '../components/dashboard/RecentTripsTable';
@@ -8,6 +9,7 @@ import { getDashboardStats, getRecentTrips, getNotifications } from '../services
 import { Plus, RefreshCw, Calendar } from 'lucide-react';
 
 export default function DashboardPage() {
+  const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [trips, setTrips] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -91,7 +93,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Purple Gradient Primary Action Button */}
-            <button className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:from-purple-800 active:to-indigo-800 px-4 py-2.5 rounded-lg shadow-sm shadow-purple-100 hover:shadow-md hover:scale-[1.01] active:scale-95 transition-all duration-200 cursor-pointer">
+            <button onClick={() => navigate('/trips')} className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:from-purple-800 active:to-indigo-800 px-4 py-2.5 rounded-lg shadow-sm shadow-purple-100 hover:shadow-md hover:scale-[1.01] active:scale-95 transition-all duration-200 cursor-pointer">
               <Plus className="h-4 w-4" />
               <span>Dispatch Trip</span>
             </button>

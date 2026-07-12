@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Truck,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 
 export default function DashboardLayout({ children }) {
+  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
 
@@ -203,8 +204,8 @@ export default function DashboardLayout({ children }) {
                     onClick={() => setIsUserDropdownOpen(false)}
                   />
                   <div className="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <a href="#profile" className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Your Profile</a>
-                    <a href="#settings" className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Settings</a>
+                    <button onClick={() => { setIsUserDropdownOpen(false); navigate('/settings'); }} className="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Your Profile</button>
+                    <button onClick={() => { setIsUserDropdownOpen(false); navigate('/settings'); }} className="w-full text-left block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Settings</button>
                     <hr className="border-slate-100 my-1" />
                     <button 
                       onClick={() => {

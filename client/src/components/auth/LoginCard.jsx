@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mail, AlertCircle } from 'lucide-react';
 import AuthHeader from './AuthHeader';
@@ -7,7 +7,7 @@ import PasswordInput from './PasswordInput';
 import RememberMe from './RememberMe';
 import { login } from '../../services/authService';
 
-export default function LoginCard() {
+export default function LoginCard({ prefill }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,6 +16,15 @@ export default function LoginCard() {
   const [passwordError, setPasswordError] = useState('');
   const [apiError, setApiError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!prefill) return;
+    setEmail(prefill.email);
+    setPassword(prefill.password);
+    setEmailError('');
+    setPasswordError('');
+    setApiError('');
+  }, [prefill]);
 
   const validateEmail = (val) => {
     if (!val) return 'Email address is required.';

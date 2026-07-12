@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Activity } from 'lucide-react';
 import BrandingPanel from '../components/auth/BrandingPanel';
 import LoginCard from '../components/auth/LoginCard';
 
@@ -7,6 +9,8 @@ import LoginCard from '../components/auth/LoginCard';
  * Right: login form (always visible).
  */
 export default function AuthPage() {
+  const [selectedAccount, setSelectedAccount] = useState(null);
+
   return (
     <div className="min-h-screen flex bg-white">
       {/* Left branding column — hidden on mobile */}
@@ -20,7 +24,7 @@ export default function AuthPage() {
         <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-purple-100/50 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -right-16 w-80 h-80 rounded-full bg-indigo-100/50 blur-3xl pointer-events-none" />
         <div className="relative z-10 flex items-center justify-center w-full h-full p-12">
-          <BrandingPanel />
+          <BrandingPanel onSelectAccount={setSelectedAccount} />
         </div>
       </div>
 
@@ -29,14 +33,14 @@ export default function AuthPage() {
         {/* Mobile logo */}
         <div className="lg:hidden flex items-center gap-2 mb-8 select-none">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center shadow-md shadow-purple-200">
-            <span className="text-white font-bold text-sm">T</span>
+            <Activity className="h-5 w-5 text-white" />
           </div>
           <span className="text-xl font-extrabold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent tracking-tight">
             TransitOps
           </span>
         </div>
 
-        <LoginCard />
+        <LoginCard prefill={selectedAccount} />
 
         <p className="mt-6 text-xs text-slate-400 text-center">
           © {new Date().getFullYear()} TransitOps. Smart Transport Operations Platform.
