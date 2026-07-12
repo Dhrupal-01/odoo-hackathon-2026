@@ -18,12 +18,15 @@ export function getApiHealthStatus() {
  */
 export async function getDatabaseHealthStatus() {
   try {
-    // Perform a lightweight record count query to assert DB communication
-    const count = await prisma.systemCheck.count();
+    const [vehicleCount, driverCount, tripCount] = await prisma.$transaction([
+      prisma.vehicle.count(),
+      prisma.driver.count(),
+      prisma.trip.count()
+    ]);
     
     return {
       status: 'Connected',
-      checksCount: count,
+      checksCount: vehicleCount + driverCount + tripCount,
       timestamp: new Date().toISOString()
     };
   } catch (error) {
@@ -33,10 +36,28 @@ export async function getDatabaseHealthStatus() {
 }
 
 /**
- * Returns seeded SystemCheck table records.
+ * Returns a simple snapshot of current operational table counts.
  */
 export async function getDatabaseSystemChecks() {
-  return prisma.systemCheck.findMany({
-    orderBy: { id: 'asc' }
-  });
+  const [users, vehicles, drivers, trips, maintenanceLogs, fuelLogs, expenses, activityLogs] = await prisma.$transaction([
+    prisma.user.count(),
+    prisma.vehicle.count(),
+    prisma.driver.count(),
+    prisma.trip.count(),
+    prisma.maintenanceLog.count(),
+    prisma.fuelLog.count(),
+    prisma.expense.count(),
+    prisma.activityLog.count()
+  ]);
+
+  return [
+    { name: 'users', status: users },
+    { name: 'vehicles', status: vehicles },
+    { name: 'drivers', status: drivers },
+    { name: 'trips', status: trips },
+    { name: 'maintenanceLogs', status: maintenanceLogs },
+    { name: 'fuelLogs', status: fuelLogs },
+    { name: 'expenses', status: expenses },
+    { name: 'activityLogs', status: activityLogs }
+  ];
 }

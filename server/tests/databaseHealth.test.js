@@ -5,7 +5,14 @@ import prisma from '../src/db/prisma.js';
 // Mock the global Prisma connection client
 vi.mock('../src/db/prisma.js', () => ({
   default: {
-    systemCheck: {
+    $transaction: vi.fn(),
+    vehicle: {
+      count: vi.fn()
+    },
+    driver: {
+      count: vi.fn()
+    },
+    trip: {
       count: vi.fn()
     }
   }
@@ -13,16 +20,22 @@ vi.mock('../src/db/prisma.js', () => ({
 
 describe('Database Health Service Test with Mocked Prisma Client', () => {
   it('returns successful connection diagnostic when query succeeds', async () => {
-    prisma.systemCheck.count.mockResolvedValue(3);
+    prisma.vehicle.count.mockReturnValue('vehicle-count-call');
+    prisma.driver.count.mockReturnValue('driver-count-call');
+    prisma.trip.count.mockReturnValue('trip-count-call');
+    prisma.$transaction.mockResolvedValue([3, 4, 5]);
 
     const result = await getDatabaseHealthStatus();
     expect(result.status).toBe('Connected');
-    expect(result.checksCount).toBe(3);
+    expect(result.checksCount).toBe(12);
     expect(result.timestamp).toBeDefined();
   });
 
   it('throws validation error when database connection fails', async () => {
-    prisma.systemCheck.count.mockRejectedValue(new Error('Timeout connecting to local database'));
+    prisma.vehicle.count.mockReturnValue('vehicle-count-call');
+    prisma.driver.count.mockReturnValue('driver-count-call');
+    prisma.trip.count.mockReturnValue('trip-count-call');
+    prisma.$transaction.mockRejectedValue(new Error('Timeout connecting to local database'));
 
     await expect(getDatabaseHealthStatus()).rejects.toThrow('Database service connection verification failed.');
   });
