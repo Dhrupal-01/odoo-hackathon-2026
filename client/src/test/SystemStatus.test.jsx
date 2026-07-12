@@ -1,4 +1,3 @@
-import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
@@ -41,7 +40,7 @@ describe('SystemStatus Page', () => {
 
     // Verify resolving database check parameters
     await waitFor(() => {
-      expect(screen.getByText('2 record(s) seeded')).toBeInTheDocument();
+      expect(screen.getByText('2 health record(s) reported')).toBeInTheDocument();
     });
   });
 });

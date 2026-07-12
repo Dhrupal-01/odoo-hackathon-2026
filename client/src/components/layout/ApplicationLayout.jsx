@@ -1,31 +1,45 @@
-import React from 'react';
-import { Outlet } from 'react-router-dom';
-import Header from './Header';
+import { useState } from 'react';
+import { Link, Outlet } from 'react-router-dom';
+import AppSidebar from './AppSidebar';
+import TopBar from './TopBar';
 
 export default function ApplicationLayout() {
+  const [isNavigationOpen, setIsNavigationOpen] = useState(false);
+
   return (
-    <div className="min-h-screen flex flex-col bg-bg">
-      {/* Header element */}
-      <Header />
+    <div className="min-h-screen bg-bg text-text-primary lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
+      <aside className="hidden border-r border-border bg-surface lg:block">
+        <AppSidebar />
+      </aside>
 
-      {/* Main content wrapper */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Outlet />
-      </main>
-
-      {/* Footer element */}
-      <footer className="bg-surface border-t border-border py-6 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-text-secondary">
-            &copy; {new Date().getFullYear()} SystemConsole. All rights reserved.
-          </p>
-          <div className="flex gap-4">
-            <span className="text-xs text-text-secondary font-mono bg-bg px-2.5 py-1 rounded-custom border border-border">
-              Env: Development
-            </span>
+      {isNavigationOpen ? (
+        <div className="fixed inset-0 z-50 flex bg-stone-950/35 lg:hidden" role="presentation">
+          <div className="h-full bg-surface shadow-lg">
+            <AppSidebar isMobile onNavigate={() => setIsNavigationOpen(false)} />
           </div>
+          <button
+            type="button"
+            className="flex-1"
+            onClick={() => setIsNavigationOpen(false)}
+            aria-label="Close navigation"
+          />
         </div>
-      </footer>
+      ) : null}
+
+      <div className="min-w-0">
+        <TopBar onOpenNavigation={() => setIsNavigationOpen(true)} />
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <Outlet />
+        </main>
+        <footer className="border-t border-border bg-surface px-4 py-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-2 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
+            <p>&copy; {new Date().getFullYear()} TransitOps. Data shown here is loaded from the live operational API.</p>
+            <Link to="/status" className="font-medium text-text-secondary underline-offset-2 hover:text-text-primary hover:underline">
+              System Status
+            </Link>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

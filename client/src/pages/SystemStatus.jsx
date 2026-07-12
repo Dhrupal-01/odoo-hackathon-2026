@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { RefreshCw, CheckCircle, Activity, Globe, Server, Database } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { RefreshCw, Activity, Globe, Server, Database } from 'lucide-react';
 import { getApiHealth, getDatabaseHealth } from '../services/healthService';
 import StatusBadge from '../components/common/StatusBadge';
-import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import Button from '../components/common/Button';
 
@@ -10,7 +9,7 @@ export default function SystemStatus() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
-  const [frontendStatus, setFrontendStatus] = useState('Connected');
+  const frontendStatus = 'Connected';
   const [apiStatus, setApiStatus] = useState('Checking');
   const [dbStatus, setDbStatus] = useState('Checking');
   
@@ -20,7 +19,7 @@ export default function SystemStatus() {
     checksCount: 0
   });
 
-  const checkHealth = async () => {
+  const checkHealth = useCallback(async () => {
     setLoading(true);
     setError(null);
     setApiStatus('Checking');
@@ -52,22 +51,26 @@ export default function SystemStatus() {
         } else {
           setDbStatus('Unavailable');
         }
-      } catch (dbErr) {
+      } catch {
         setDbStatus('Unavailable');
       }
 
-    } catch (apiErr) {
+    } catch {
       setApiStatus('Unavailable');
       setDbStatus('Unavailable');
       setError('Could not establish connection to the backend Express server. Please verify the server is running on port 5000 and CORS is configured.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    checkHealth();
-  }, []);
+    const timeoutId = window.setTimeout(() => {
+      checkHealth();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [checkHealth]);
 
   return (
     <div className="space-y-8 max-w-4xl">
@@ -162,9 +165,9 @@ export default function SystemStatus() {
           </span>
         </div>
         <div className="bg-surface border border-border rounded-custom p-4 shadow-xs">
-          <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">Prisma System Check Records</h4>
+          <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">Database Health Check Count</h4>
           <span className="text-sm font-mono text-text-primary bg-bg px-2 py-1 rounded-custom border border-border inline-block">
-            {systemInfo.checksCount} record(s) seeded
+            {systemInfo.checksCount} health record(s) reported
           </span>
         </div>
         <div className="bg-surface border border-border rounded-custom p-4 shadow-xs">
