@@ -7,6 +7,11 @@ import config from './config/env.js';
 import notFoundMiddleware from './middleware/notFound.js';
 import errorMiddleware from './middleware/error.js';
 import healthRouter from './routes/health.js';
+import authRouter from './routes/auth.js';
+import dashboardRouter from './routes/dashboard.js';
+import vehicleRouter from './routes/vehicles.js';
+import driverRouter from './routes/drivers.js';
+import tripRouter from './routes/trips.js';
 
 const app = express();
 
@@ -16,7 +21,7 @@ app.use(helmet());
 // 2. Controlled CORS
 app.use(cors({
   origin: config.CLIENT_ORIGIN,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
@@ -45,6 +50,11 @@ app.use('/api', limiter);
 
 // 6. Routes
 app.use('/api/health', healthRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/dashboard', dashboardRouter);
+app.use('/api/vehicles', vehicleRouter);
+app.use('/api/drivers', driverRouter);
+app.use('/api/trips', tripRouter);
 
 // 7. Route not found (404) fallback
 app.use(notFoundMiddleware);
